@@ -1,83 +1,484 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="stylesheet" href="C:\Users\sanjeev\OneDrive\Documents\Web Development\HTML-Personal Site\zoro.css">
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Roronoa Zoro</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shardool Tripathi — Backend Developer</title>
+<meta name="description" content="Shardool Tripathi is a backend developer at Asarfi Technologies in Pokhara, Nepal, working with Java, Spring Boot and Python.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%230A7D4F' stroke='%2312291F' stroke-width='3'/%3E%3Cpath d='M10 11l5 5-5 5M17 22h6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=Gochi+Hand&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ===== Tokens: a drafting sheet ===== */
+:root{
+  --paper:#EFF4EF; --card:#FFFFFF; --ink:#12291F; --muted:#4A5F55;
+  --green:#0A7D4F; --orange:#FF7A1A; --rust:#B93F08; --lime:#C9F24E;
+  --grid:rgba(18,41,31,.07);
+  --disp:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Figtree",system-ui,sans-serif;
+  --hand:"Gochi Hand","Comic Sans MS",cursive;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --shadow:5px 5px 0 var(--ink); --shadow-sm:3px 3px 0 var(--ink);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:10px}
+body{
+  color:var(--ink);font:400 1.0625rem/1.6 var(--body);-webkit-font-smoothing:antialiased;
+  background:var(--paper) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/28px 28px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+}
+::selection{background:var(--lime)}
+a{color:inherit}
+main{overflow-x:clip}
+ul{list-style:none}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+section{padding:104px 0 0}
+h1,h2,h3{font-family:var(--disp);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(2.1rem,4.6vw,3.4rem);line-height:1.04;letter-spacing:-.025em}
+.note{font-family:var(--hand);color:var(--rust);font-size:1.4rem;line-height:1.15}
+.mark{background:linear-gradient(var(--lime),var(--lime)) 0 78%/100% 42% no-repeat}
+.lead{color:var(--muted);max-width:56ch;margin-top:16px}
+
+/* ===== Nav ===== */
+nav{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:2px solid var(--ink)}
+nav .wrap{display:flex;align-items:center;gap:6px;height:64px}
+nav a{text-decoration:none;font-weight:600;font-size:.95rem;padding:8px 12px;border-radius:8px;white-space:nowrap}
+nav .logo{font-family:var(--hand);font-size:1.6rem;color:var(--green);margin-right:auto;padding-left:0}
+nav a.link:hover{background:rgba(18,41,31,.08)}
+nav .cta{background:var(--ink);color:#fff;margin-left:6px}
+nav .cta:hover{background:var(--green)}
+@media(max-width:680px){nav .link{display:none}}
+
+/* ===== Hero ===== */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:56px;align-items:center;padding-top:56px}
+h1{font-size:clamp(3.4rem,8vw,6.3rem);line-height:.92;letter-spacing:-.02em}
+h1 span{display:block}
+h1 .last{color:var(--green)}
+.hero .intro{font-size:1.2rem;line-height:1.5;margin-top:28px;max-width:34ch}
+.hero .place{color:var(--muted);margin-top:12px}
+.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
+.btn{
+  display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:700;
+  padding:13px 22px;border:2px solid var(--ink);border-radius:12px;background:var(--card);
+  box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s;
+}
+.btn:hover{transform:translate(2px,2px);box-shadow:var(--shadow-sm)}
+.btn:active{transform:translate(5px,5px);box-shadow:none}
+.btn.main{background:var(--green);color:#fff}
+
+/* system sketch */
+.sketch{position:relative;background:var(--ink);border:2px solid var(--ink);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.sketch svg{display:block;width:100%;height:auto;padding:14px 14px 0;background:var(--card)}
+.node{fill:var(--paper);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;transition:fill .2s}
+.node.hit{fill:var(--lime)}
+.edge{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.edge.quiet{stroke-dasharray:3 8}
+.sketch text{font-family:var(--disp);font-weight:700;font-size:20px;fill:var(--ink);text-anchor:middle}
+.sketch text.sub{font-family:var(--body);font-weight:600;font-size:17px;fill:var(--muted)}
+.sketch text.h{font-family:var(--hand);font-weight:400;font-size:21px;fill:var(--rust)}
+#packet{fill:var(--orange);stroke:var(--ink);stroke-width:2.5;opacity:0}
+.console{background:var(--ink);color:#E3EFE8;font-family:var(--mono);font-size:.84rem;padding:16px 18px 18px}
+.routes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.routes button{
+  font:600 .84rem var(--mono);color:#E3EFE8;background:transparent;border:1.5px solid #6E8A7D;
+  border-radius:8px;padding:9px 12px;cursor:pointer;
+}
+.routes button:hover{border-color:var(--lime)}
+.routes button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+#response{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;min-height:9.6em}
+
+/* ===== Work ===== */
+.job{display:grid;grid-template-columns:300px minmax(0,1fr);gap:56px;margin-top:44px}
+.job-card{align-self:start;background:var(--lime);border:2px solid var(--ink);border-radius:16px;box-shadow:var(--shadow);padding:26px;transform:rotate(-1.4deg)}
+.job-card h3{font-size:1.65rem;line-height:1.1}
+.job-card p{margin-top:8px;font-weight:600}
+.did li{padding:20px 0;border-top:2px solid var(--ink)}
+.did li:first-child{border-top:0;padding-top:0}
+.did h4{font:700 1.2rem/1.3 var(--disp)}
+.did p{color:var(--muted);margin-top:4px;max-width:58ch}
+
+/* ===== Projects ===== */
+.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:44px}
+.proj{background:var(--card);border:2px solid var(--ink);border-radius:18px;box-shadow:var(--shadow);padding:30px;display:flex;flex-direction:column}
+.proj.big{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:44px;align-items:center}
+.proj h3{font-size:1.75rem;line-height:1.1;letter-spacing:-.02em}
+.proj.big h3{font-size:clamp(2rem,4vw,2.8rem)}
+.proj .tech{font-family:var(--mono);font-size:.86rem;color:var(--muted);margin-top:8px}
+.proj .doodle{height:64px;width:auto;align-self:flex-start;margin-bottom:20px;overflow:visible}
+.proj>p{margin-top:16px}
+.proj .go{margin-top:auto;padding-top:20px;font-weight:700;color:var(--green);text-underline-offset:4px}
+.doodle path,.doodle circle,.doodle rect{fill:none;stroke:var(--green);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.doodle .o{stroke:var(--orange)}
+.parts li{display:grid;grid-template-columns:7.2em 1fr;gap:16px;padding:16px 0;border-top:1.5px dashed var(--ink)}
+.parts li:first-child{border-top:0}
+.parts b{font-family:var(--mono);font-weight:600;font-size:.9rem;color:var(--green);line-height:1.8}
+
+/* ===== Stack: layers ===== */
+.layers{margin-top:44px;border:2px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:var(--card)}
+.layer{display:grid;grid-template-columns:230px minmax(0,1fr);border-top:2px solid var(--ink)}
+.layer:first-child{border-top:0}
+.layer h3{font-size:1.15rem;padding:20px 24px;background:var(--paper);border-right:2px solid var(--ink)}
+.layer.core h3{background:var(--green);color:#fff}
+.layer ul{display:flex;flex-wrap:wrap;gap:6px 28px;padding:20px 24px;align-items:center;font-weight:600}
+.layer.core ul{font:700 1.45rem/1.3 var(--disp)}
+
+/* 3D stack: six slabs in one tilted scene */
+.stack-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;align-items:center;margin-top:36px}
+.stack-grid .layers{margin-top:0}
+.stack-grid .layer{grid-template-columns:190px minmax(0,1fr);transition:background .25s}
+.stack-grid .layer h3{padding:16px 20px;transition:background .25s,color .25s}
+.stack-grid .layer ul{padding:16px 20px}
+.layer.on{background:#F4FCD9}
+.layer.on h3{background:var(--lime);color:var(--ink)}
+.scene{--s:250px;--h:32px;height:500px;position:relative;perspective:1500px}
+.iso{position:absolute;left:50%;top:62%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);transform-style:preserve-3d;transform:rotateX(58deg)}
+.spin{position:absolute;inset:0;transform-style:preserve-3d;transform:rotate(45deg)}
+.slab{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(calc((5 - var(--i))*50px - 70px))}
+.slab i,.slab b{position:absolute;display:block;border:2px solid var(--ink);transition:background .25s,color .25s}
+.slab .top{inset:0;background:var(--card) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/25px 25px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)}
+.slab .front{left:0;top:100%;width:100%;height:var(--h);transform-origin:top;transform:rotateX(-90deg);background:var(--paper);font:700 15px/28px var(--disp);padding-left:12px;white-space:nowrap}
+.slab .side{left:100%;top:0;width:var(--h);height:100%;transform-origin:left;transform:rotateY(90deg);background:#C9D8CE}
+.slab.on .top{background-color:var(--lime)}
+.slab.on .front{background:var(--green);color:#fff}
+.slab.on .side{background:#075C3A}
+
+/* ===== Education ===== */
+.edu{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:64px;margin-top:40px}
+.edu li+li{margin-top:28px}
+.edu h3{font-size:1.3rem;line-height:1.25}
+.edu li p{color:var(--muted)}
+.speak p{font:800 clamp(1.7rem,3vw,2.3rem)/1.2 var(--disp);letter-spacing:-.02em}
+
+/* ===== Contact ===== */
+#contact{padding-top:112px}
+.contact{background:var(--ink);color:#fff;padding:88px 0 40px}
+.contact .lead{color:#BFD2C8}
+.contact .actions{margin-top:36px}
+.contact .btn{color:var(--ink);box-shadow:5px 5px 0 var(--green)}
+.contact .btn:hover{box-shadow:3px 3px 0 var(--green)}
+.contact .btn:active{box-shadow:none}
+.contact .btn.main{background:var(--lime)}
+footer{margin-top:80px;padding-top:22px;border-top:1.5px solid #466154;color:#BFD2C8;font-size:.92rem;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+@media(max-width:920px){
+  .hero,.job,.proj.big,.edu{grid-template-columns:minmax(0,1fr);gap:40px}
+  .proj.big{gap:20px}
+  .stack-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+  .scene{height:480px}.iso{top:56%}
+  .job-card{max-width:340px}
+}
+@media(max-width:680px){
+  .wrap{padding-left:20px;padding-right:20px}
+  .hero{padding-top:44px}
+  .routes button{padding:9px 8px;font-size:.78rem}
+  .console{padding-left:14px;padding-right:14px}
+  #response{min-height:11.2em}
+  section{padding-top:80px}
+  .projects{grid-template-columns:minmax(0,1fr)}
+  .proj{padding:24px}
+  .stack-grid .layer{grid-template-columns:minmax(0,1fr)}
+  .scene{--s:190px;height:430px}
+  .iso{top:54%}
+  .stack-grid .layer h3{border-right:0;padding:12px 20px}
+  .stack-grid .layer ul{padding:14px 20px 18px}
+  .parts li{grid-template-columns:1fr;gap:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
 </head>
-<body  >
-    <table cellspacing="30px">
-        <tr>
-            <td><img src="https://cdnb.artstation.com/p/assets/images/images/026/142/657/large/sleepy-jhin-roronoa-zoro-portrait.jpg?1587999560" alt="Roronoa Zoro" width="200px" height="200px"></td>
-        <td><h1>Roronoa Zoro</h1>
-            <p>Vice Captain of the <a href="https://onepiece.fandom.com/wiki/Straw_Hat_Pirates" >Straw Hats Pirates</a></p>
-            <p>Three Sword Style Swordsman</p>
-            <p>Ronin</p>
-        <p> I love sake (A Japenese Alcohol) </p>
-        </td>
-        </tr>
+<body>
 
-    </table>
-    <hr>
-    <h3> Achievements</h3>
-    <ul>
-      <li> Has Bounty of 1,111,000,000 berries on his head. </li> 
-      <li>Known as Pirate Hunter Zoro</li>
-        
+<nav aria-label="Main"><div class="wrap">
+  <a class="logo" href="#top">shardool.</a>
+  <a class="link" href="#work">Work</a>
+  <a class="link" href="#projects">Projects</a>
+  <a class="link" href="#stack">Stack</a>
+  <a class="link" href="#education">Education</a>
+  <a class="cta" href="#contact">Get in touch</a>
+</div></nav>
 
+<main>
+<header class="wrap hero">
+  <div>
+    <h1 aria-label="Shardool Tripathi"><span>Shardool</span><span class="last">Tripathi</span></h1>
+    <p class="intro">I build <span class="mark">backend services</span> in Java and Python, and I'm working my way towards system architect.</p>
+    <p class="place">Backend Engineer</p>
+    <div class="actions">
+      <a class="btn main" href="#projects">See my projects</a>
+      <a class="btn" href="#contact">Get in touch</a>
+    </div>
+  </div>
+
+  <div class="sketch">
+    <svg viewBox="0 0 520 410" role="img" aria-label="Hand-drawn system sketch: a browser calls a Java and Spring Boot API, which talks to PostgreSQL, Kafka and a Python service built with FastAPI.">
+      <path class="edge" id="e1" d="M154 58 C 232 56, 282 88, 280 142"/>
+      <path class="edge" d="M271 131 L280 143 L290 132"/>
+      <path class="edge" id="e2" d="M198 190 C 122 194, 82 232, 85 290"/>
+      <path class="edge" d="M75 279 L85 291 L95 279"/>
+      <path class="edge quiet" d="M288 222 C 290 256, 308 282, 312 316"/>
+      <path class="edge quiet" d="M382 350 C 430 348, 450 318, 449 284"/>
+      <path class="edge quiet" id="e3" d="M366 174 C 404 170, 434 178, 442 205"/>
+
+      <path class="node" id="n1" d="M14 26 L152 22 L155 92 L12 95 Z"/>
+      <text x="83" y="66">Browser</text>
+      <path class="node" id="n2" d="M200 146 L361 143 L364 220 L198 223 Z"/>
+      <text x="281" y="179">Java</text>
+      <text class="sub" x="281" y="203">Spring Boot</text>
+      <path class="node" id="n3" d="M22 310 C 22 290,150 290,150 310 L149 380 C 146 401,26 401,23 380 Z"/>
+      <path class="edge" d="M22 310 C 24 329,148 329,150 310"/>
+      <text x="86" y="362" style="font-size:18px">PostgreSQL</text>
+      <path class="node" d="M244 320 L380 317 L382 384 L242 386 Z"/>
+      <text x="312" y="358">Kafka</text>
+      <path class="node" id="n4" d="M390 210 L508 207 L510 280 L388 283 Z"/>
+      <text x="449" y="242">Python</text>
+      <text class="sub" x="449" y="265">FastAPI</text>
+
+      <text class="h" x="248" y="50">REST</text>
+      <text class="h" x="424" y="160">gRPC</text>
+      <text class="h" x="242" y="280">events</text>
+      <text class="h" x="83" y="122">you are here</text>
+      <circle id="packet" r="10"/>
+    </svg>
+    <div class="console">
+      <div class="routes" role="group" aria-label="Send a request">
+        <button type="button" data-r="me" aria-pressed="true">GET /me</button>
+        <button type="button" data-r="work" aria-pressed="false">GET /work</button>
+        <button type="button" data-r="skills" aria-pressed="false">GET /skills</button>
+        <button type="button" data-r="goal" aria-pressed="false">GET /goal</button>
+      </div>
+      <pre id="response" aria-live="polite">{
+  "name": "Shardool Tripathi",
+  "role": "Backend Developer",
+  "focus": "backend and system architecture",
+  "based_in": "Pokhara, Nepal"
+}</pre>
+    </div>
+  </div>
+</header>
+
+<section id="work"><div class="wrap">
+  <h2>What I do at work</h2>
+  <div class="job">
+    <div class="job-card">
+      <h3>Asarfi Technologies</h3>
+      <p>Backend Developer</p>
+    </div>
+    <ul class="did">
+      <li><h4>REST APIs in Spring Boot</h4><p>I develop backend services, with a focus on RESTful API creation and database integration.</p></li>
+      <li><h4>Microservices</h4><p>I work on microservices-based architectures that support scalable, efficient backend systems.</p></li>
+      <li><h4>Payments and fintech</h4><p>I've gained a practical understanding of the payment industry, particularly card transaction workflows.</p></li>
+      <li><h4>HR and payroll SaaS</h4><p>I build and maintain features for a multi-tenant HR and payroll product.</p></li>
     </ul>
-    <hr>
+  </div>
+</div></section>
 
-    <h3>Fight Experience</h3>
-    <table cellspacing="20px">
-        <th>Arc</th>
-        <th>Villans</th>
-        <tr>
-           
-            <td>East Blue</td>
-         <td>Dracule Mihawk</td>
-        </tr>
-        <tr>
-            <td>Alabasta</td>
-            <td>Daz Bones</td>
-        </tr>
-        <tr>
-            <td>
-                Sky Island
-            </td>
-            <td>
-                Ohm
-            </td>
-            <tr>
-                <td>Wano</td>
-            <td>King</td>
-            </tr>
-    
+<section id="projects"><div class="wrap">
+  <h2>Things I've <span class="mark">built</span></h2>
+  <div class="projects">
+    <article class="proj big">
+      <div>
+        <svg class="doodle" viewBox="0 0 132 64" aria-hidden="true"><rect x="3" y="17" width="54" height="30" rx="15"/><rect class="o" x="39" y="18" width="54" height="29" rx="14.5"/><rect x="75" y="17" width="54" height="30" rx="15"/></svg>
+        <h3>VerifyChain</h3>
+        <p class="tech">Spring Boot, Python, Solidity, React</p>
+      </div>
+      <ul class="parts">
+        <li><b>Spring Boot</b><span>Designed and implemented the APIs.</span></li>
+        <li><b>Python</b><span>Implemented a machine learning algorithm for a recommendation system.</span></li>
+        <li><b>Solidity</b><span>Implemented a smart contract.</span></li>
+      </ul>
+    </article>
+    <article class="proj">
+      <svg class="doodle" viewBox="0 0 132 64" aria-hidden="true"><path d="M3 34 H22 L31 12 L44 54 L55 24 L62 34 H76"/><circle class="o" cx="98" cy="30" r="19"/><path class="o" d="M112 44 L128 60"/></svg>
+      <h3>Network Packet Analyzer</h3>
+      <p class="tech">Java, Pcap4J</p>
+      <p>Built the packet capture mechanism using the Pcap4J library.</p>
+      <a class="go" href="https://github.com/apocalypse55/NetworkPacketAnalyzer" target="_blank" rel="noopener">View the code on GitHub</a>
+    </article>
+    <article class="proj">
+      <svg class="doodle" viewBox="0 0 132 64" aria-hidden="true"><path d="M3 46 H129"/><path d="M34 58 V8 M98 58 V8"/><path class="o" d="M3 40 Q 24 34 34 9 Q 66 62 98 9 Q 108 34 129 40"/><path d="M50 32 V46 M66 37 V46 M82 32 V46"/></svg>
+      <h3>UniBridge</h3>
+      <p class="tech">JavaScript, PHP, MySQL</p>
+      <p>Built the user interface using HTML, CSS and JavaScript.</p>
+    </article>
+  </div>
+</div></section>
 
-    </table>
-    <hr>
-    <h3>Haki Mastered</h3>
-    <table cellspacing="20px">
-        <tr>
-            <td>Armament Haki</td>
-            <td>&bigstar;&bigstar;&bigstar;&bigstar;&bigstar;</td>
-        </tr>
-        <tr>
-            <td>Observation Haki</td>
-            <td>&bigstar;&bigstar;&bigstar;</td>
-            
-        </tr>
-        <tr>
-            <td>Color of Supreme Kings</td>
-            <td>&bigstar;&bigstar;</td>
-        </tr>
-    </table>
-    <hr>
-    <a href="https://en.wikipedia.org/wiki/Roronoa_Zoro" >For More Details</a>
+<section id="stack"><div class="wrap">
+  <h2>My stack, layer by layer</h2>
+  <div class="stack-grid">
+  <div class="scene" aria-hidden="true"><div class="iso"><div class="spin">
+      <div class="slab" style="--i:0"><i class="top"></i><b class="front">Backend</b><i class="side"></i></div>
+      <div class="slab" style="--i:1"><i class="top"></i><b class="front">Messaging and comms</b><i class="side"></i></div>
+      <div class="slab" style="--i:2"><i class="top"></i><b class="front">Data</b><i class="side"></i></div>
+      <div class="slab" style="--i:3"><i class="top"></i><b class="front">Build and ship</b><i class="side"></i></div>
+      <div class="slab" style="--i:4"><i class="top"></i><b class="front">AI tools</b><i class="side"></i></div>
+      <div class="slab" style="--i:5"><i class="top"></i><b class="front">Frontend</b><i class="side"></i></div>
+  </div></div></div>
+  <div class="layers">
+    <div class="layer core"><h3>Backend</h3><ul><li>Java</li><li>Spring</li><li>Python</li><li>FastAPI</li><li>Keycloak</li></ul></div>
+    <div class="layer"><h3>Messaging and comms</h3><ul><li>Kafka</li><li>gRPC</li><li>Sockets</li></ul></div>
+    <div class="layer"><h3>Data</h3><ul><li>PostgreSQL</li><li>SQL</li></ul></div>
+    <div class="layer"><h3>Build and ship</h3><ul><li>Docker</li><li>Git and GitHub</li><li>Maven</li><li>npm</li><li>pip</li><li>uv</li><li>Jira</li></ul></div>
+    <div class="layer"><h3>AI tools</h3><ul><li>ChatGPT</li><li>Claude</li><li>Gemini</li><li>Copilot</li></ul></div>
+    <div class="layer"><h3>Frontend</h3><ul><li>HTML</li><li>CSS</li><li>JavaScript</li></ul></div>
+  </div>
+  </div>
+</div></section>
 
+<section id="education"><div class="wrap">
+  <h2>Education and languages</h2>
+  <div class="edu">
+    <ul>
+      <li><h3>Bachelor of Engineering in Software Engineering</h3><p>Gandaki College of Engineering and Science, 2022 – 2026</p></li>
+    </ul>
+    <div class="speak"><span class="note">I speak</span><p>English, Nepali and Hindi</p></div>
+  </div>
+</div></section>
+</main>
 
+<section id="contact"><div class="contact"><div class="wrap">
+  <h2>Have a backend to build?</h2>
+  <p class="lead">Send me an email, or find me on LinkedIn and GitHub.</p>
+  <div class="actions">
+    <a class="btn main" href="mailto:shardool22tripathi@gmail.com">shardool22tripathi@gmail.com</a>
+    <a class="btn" href="https://linkedin.com/in/shardool-tripathi-a2801233b" target="_blank" rel="noopener">LinkedIn</a>
+    <a class="btn" href="https://github.com/apocalypse55" target="_blank" rel="noopener">GitHub</a>
+  </div>
+  <footer><span>© 2026 Shardool Tripathi</span><span>Pokhara, Nepal</span></footer>
+</div></div></section>
 
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MotionPathPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script>
+(() => {
+  const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
+  /* If the CDN is unreachable the page still works, just without motion. */
+  const hasGsap = !!(window.gsap && window.ScrollTrigger && window.DrawSVGPlugin && window.MotionPathPlugin && window.SplitText);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  if (hasGsap) gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, MotionPathPlugin, SplitText);
 
+  /* ---------- Hero: a route click sends a packet browser -> API -> database and back ---------- */
+  const data = {
+    me:   { name: "Shardool Tripathi", role: "Backend Developer", focus: "backend and system architecture", based_in: "Pokhara, Nepal" },
+    work: { company: "Asarfi Technologies", building: ["REST APIs", "microservices", "HR and payroll SaaS"] },
+    skills: { languages: ["Java", "Python"], frameworks: ["Spring Boot", "FastAPI"], data: ["PostgreSQL"], messaging: ["Kafka", "gRPC"] },
+    goal: { now: "backend developer", next: "system architect", how: "keep learning, keep building" }
+  };
+  const packet = $("#packet"), out = $("#response"), buttons = $$("[data-r]");
+  const format = o => "{\n" + Object.entries(o).map(([k, v]) =>
+    `  "${k}": ${Array.isArray(v) ? "[" + v.map(x => JSON.stringify(x)).join(", ") + "]" : JSON.stringify(v)}`).join(",\n") + "\n}";
+  const light = n => ["n1", "n2", "n3", "n4"].forEach(x => $("#" + x).classList.toggle("hit", x === n));
+  let trip;
+
+  function send(key) {
+    buttons.forEach(b => b.setAttribute("aria-pressed", b.dataset.r === key));
+    if (trip) trip.kill();
+    light(null);
+    if (!hasGsap || calm.matches) { out.textContent = format(data[key]); return; }
+    out.textContent = "sending request…";
+    const hop = (path, back) => ({
+      duration: .45, ease: "power1.inOut", immediateRender: false,
+      motionPath: { path, align: path, alignOrigin: [.5, .5], start: back ? 1 : 0, end: back ? 0 : 1 }
+    });
+    const [road, stop] = key === "skills" ? ["#e3", "n4"] : ["#e2", "n3"];   /* /skills is served by Python */
+    trip = gsap.timeline()
+      .set(packet, { opacity: 1 })
+      .to(packet, hop("#e1")).call(light, ["n2"])
+      .to(packet, hop(road)).call(light, [stop])
+      .to(packet, hop(road, true)).call(light, ["n2"])
+      .to(packet, hop("#e1", true)).call(light, ["n1"])
+      .set(packet, { opacity: 0 })
+      .call(() => { out.textContent = format(data[key]); })
+      .call(light, [null], "+=.5");
+  }
+  buttons.forEach(b => b.addEventListener("click", () => send(b.dataset.r)));
+
+  /* ---------- 3D stack: one layer is open at a time ---------- */
+  const slabs = $$(".slab"), rows = $$(".layer");
+  let open = -1;
+  function openLayer(n) {
+    if (n === open) return;
+    open = n;
+    rows.forEach((r, i) => r.classList.toggle("on", i === n));
+    slabs.forEach((s, i) => {
+      s.classList.toggle("on", i === n);
+      if (hasGsap) gsap.to(s, {
+        z: (5 - i) * 46 - 85 + (i < n ? 44 : 0),   /* layers above make room */
+        x: i === n ? 34 : 0, y: i === n ? 34 : 0,  /* the open one slides forward */
+        duration: calm.matches ? 0 : .6, ease: "back.out(1.5)", overwrite: "auto"
+      });
+    });
+  }
+  rows.forEach((r, i) => ["pointerenter", "click"].forEach(e => r.addEventListener(e, () => openLayer(i))));
+  if (!hasGsap || calm.matches) openLayer(0);
+  if (!hasGsap) return;
+
+  /* ---------- Motion (skipped entirely when the visitor prefers less of it) ---------- */
+  const mm = gsap.matchMedia();
+  mm.add("(prefers-reduced-motion: no-preference)", () => {
+    /* name flips up letter by letter, diagram draws itself, then a first request runs */
+    const split = SplitText.create("h1 span", { type: "chars", aria: "none" });
+    gsap.timeline({ defaults: { ease: "power3.out" } })
+      .from(split.chars, { rotationX: -100, yPercent: 40, opacity: 0, transformPerspective: 700, transformOrigin: "50% 100%", duration: .8, stagger: .035, ease: "back.out(1.6)", onComplete: () => split.revert() })
+      .from(".hero .mark", { backgroundSize: "0% 42%", duration: .6 }, .7)
+      .from(".sketch .node", { drawSVG: 0, duration: .8, stagger: .12 }, .2)
+      .from(".sketch text", { opacity: 0, duration: .4, stagger: .06 }, .5)
+      .from(".sketch .edge:not(.quiet)", { drawSVG: 0, duration: .5, stagger: .12 }, .8)
+      .call(() => { if (!trip) send("me"); }, null, "+=.2");
+
+    /* dotted lines flow while the hero is on screen */
+    const flow = gsap.to(".edge.quiet", { strokeDashoffset: -44, duration: 2.4, ease: "none", repeat: -1 });
+    ScrollTrigger.create({ trigger: ".hero", start: "top bottom", end: "bottom top", onToggle: t => t.isActive ? flow.play() : flow.pause() });
+
+    gsap.from(".job-card", { rotation: -7, transformOrigin: "0% 0%", duration: 1.1, ease: "elastic.out(1,.6)", scrollTrigger: { trigger: ".job", start: "top 78%" } });
+    gsap.from(".did li", { x: 50, duration: .7, stagger: .1, ease: "power3.out", scrollTrigger: { trigger: ".job", start: "top 78%" } });
+    gsap.from("#projects .mark", { backgroundSize: "0% 42%", duration: .7, scrollTrigger: { trigger: "#projects h2", start: "top 78%" } });
+    $$(".proj").forEach(card => {
+      const st = { trigger: card, start: "top 85%" };
+      gsap.from(card, { y: 70, rotationX: -22, transformPerspective: 1000, transformOrigin: "50% 100%", duration: .9, ease: "power3.out", scrollTrigger: st, onComplete: () => { card.dataset.ready = 1; } });
+      gsap.from($$(".doodle > *", card), { drawSVG: 0, duration: .9, stagger: .15, ease: "power2.inOut", scrollTrigger: st });
+    });
+    ScrollTrigger.create({ trigger: ".scene", start: "top 75%", once: true, onEnter: () => { if (open < 0) openLayer(0); } });
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+    return () => split.revert();
+  });
+
+  /* wide screens: hold the stack in place while scrolling opens each layer */
+  mm.add("(prefers-reduced-motion: no-preference) and (min-width: 921px) and (min-height: 740px)", () => {
+    ScrollTrigger.create({
+      trigger: "#stack .wrap", start: "top 84px", end: "+=1300", pin: true,
+      onUpdate: t => openLayer(Math.min(5, Math.floor(t.progress * 6)))
+    });
+  });
+
+  /* mouse: cards and the 3D stack lean towards the cursor */
+  mm.add("(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)", ctx => {
+    const off = new AbortController(), on = (el, e, fn) => el.addEventListener(e, fn, { signal: off.signal });
+    const lean = (area, target, props, ready = () => true) => {
+      let to;
+      on(area, "pointermove", e => {
+        if (!ready()) return;
+        to ??= props.map(([p]) => gsap.quickTo(target, p, { duration: .5, ease: "power3" }));
+        const b = area.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
+        props.forEach(([, base, ax, ay], i) => to[i](base + x * ax + y * ay));
+      });
+      on(area, "pointerleave", () => to && props.forEach(([, base], i) => to[i](base)));
+    };
+    gsap.set(".sketch, .proj", { transformPerspective: 1100 });
+    lean($(".hero"), $(".sketch"), [["rotationY", 0, 14, 0], ["rotationX", 0, 0, -10]]);
+    $$(".proj").forEach(c => { const k = c.classList.contains("big") ? 5 : 10; lean(c, c, [["rotationY", 0, k, 0], ["rotationX", 0, 0, -k]], () => c.dataset.ready); });
+    gsap.set(".iso", { rotationX: 58 });
+    gsap.set(".spin", { rotation: 45 });
+    lean($(".scene"), $(".spin"), [["rotation", 45, -50, 0]]);
+    lean($(".scene"), $(".iso"), [["rotationX", 58, 0, -18]]);
+    return () => off.abort();
+  });
+})();
+</script>
+</body>
 </html>
