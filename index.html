@@ -76,6 +76,15 @@ h1 .last{color:var(--green)}
 .node.hit{fill:var(--lime)}
 .edge{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
 .edge.quiet{stroke-dasharray:3 8}
+/* hovering a box: it pops up, its arrows blink, and the box they lead to answers */
+.sketch svg{overflow:visible}
+.box{transform-box:fill-box;transform-origin:center;cursor:default;transition:transform .28s cubic-bezier(.3,1.7,.5,1),filter .2s}
+.box.pop{transform:translateY(-4px) scale(1.1);filter:drop-shadow(4px 5px 0 var(--ink))}
+.box.pop .node{fill:var(--lime)}
+.box.next .node{stroke:var(--orange);stroke-width:4;animation:blink .55s ease-in-out infinite alternate}
+.edge.lead{stroke:var(--orange);stroke-width:4;animation:blink .55s ease-in-out infinite alternate}
+.pulse{fill:var(--orange);stroke:var(--ink);stroke-width:2}
+@keyframes blink{to{stroke-opacity:.3}}
 .sketch text{font-family:var(--disp);font-weight:700;font-size:20px;fill:var(--ink);text-anchor:middle}
 .sketch text.sub{font-family:var(--body);font-weight:600;font-size:17px;fill:var(--muted)}
 .sketch text.h{font-family:var(--hand);font-weight:400;font-size:21px;fill:var(--rust)}
@@ -190,7 +199,7 @@ footer{margin-top:36px;padding-top:16px;border-top:1.5px solid #466154;color:#BF
   .stack-grid .layer ul{padding:14px 20px 18px}
   .parts li{grid-template-columns:1fr;gap:0}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -220,26 +229,37 @@ footer{margin-top:36px;padding-top:16px;border-top:1.5px solid #466154;color:#BF
   <div class="sketch">
     <svg viewBox="0 0 520 410" role="img" aria-label="Hand-drawn system sketch: a browser calls a Java and Spring Boot API, which talks to PostgreSQL, Kafka and a Python service built with FastAPI.">
       <path class="edge" id="e1" d="M154 58 C 232 56, 282 88, 280 142"/>
-      <path class="edge" d="M271 131 L280 143 L290 132"/>
+      <path class="edge" id="e1-head" d="M271 131 L280 143 L290 132"/>
       <path class="edge" id="e2" d="M198 190 C 122 194, 82 232, 85 290"/>
-      <path class="edge" d="M75 279 L85 291 L95 279"/>
-      <path class="edge quiet" d="M288 222 C 290 256, 308 282, 312 316"/>
-      <path class="edge quiet" d="M382 350 C 430 348, 450 318, 449 284"/>
+      <path class="edge" id="e2-head" d="M75 279 L85 291 L95 279"/>
+      <path class="edge quiet" id="e4" d="M288 222 C 290 256, 308 282, 312 316"/>
+      <path class="edge quiet" id="e5" d="M382 350 C 430 348, 450 318, 449 284"/>
       <path class="edge quiet" id="e3" d="M366 174 C 404 170, 434 178, 442 205"/>
+      <g id="pulses"></g>
 
+      <g class="box" id="b-browser" data-to="e1:b-java">
       <path class="node" id="n1" d="M14 26 L152 22 L155 92 L12 95 Z"/>
       <text x="83" y="66">Browser</text>
+      </g>
+      <g class="box" id="b-java" data-to="e2:b-db e3:b-python e4:b-kafka">
       <path class="node" id="n2" d="M200 146 L361 143 L364 220 L198 223 Z"/>
       <text x="281" y="179">Java</text>
       <text class="sub" x="281" y="203">Spring Boot</text>
+      </g>
+      <g class="box" id="b-db" data-to="-e2:b-java">
       <path class="node" id="n3" d="M22 310 C 22 290,150 290,150 310 L149 380 C 146 401,26 401,23 380 Z"/>
       <path class="edge" d="M22 310 C 24 329,148 329,150 310"/>
       <text x="86" y="362" style="font-size:18px">PostgreSQL</text>
+      </g>
+      <g class="box" id="b-kafka" data-to="e5:b-python">
       <path class="node" d="M244 320 L380 317 L382 384 L242 386 Z"/>
       <text x="312" y="358">Kafka</text>
+      </g>
+      <g class="box" id="b-python" data-to="-e3:b-java">
       <path class="node" id="n4" d="M390 210 L508 207 L510 280 L388 283 Z"/>
       <text x="449" y="242">Python</text>
       <text class="sub" x="449" y="265">FastAPI</text>
+      </g>
 
       <text class="h" x="248" y="50">REST</text>
       <text class="h" x="424" y="160">gRPC</text>
@@ -405,6 +425,40 @@ footer{margin-top:36px;padding-top:16px;border-top:1.5px solid #466154;color:#BF
       .call(light, [null], "+=.5");
   }
   buttons.forEach(b => b.addEventListener("click", () => send(b.dataset.r)));
+
+  /* ---------- Diagram: hovering (or tapping) a box points to the box after it ---------- */
+  const boxes = $$(".box"), pulses = $("#pulses");
+  let runners = [];
+  function pointFrom(box) {
+    runners.forEach(t => t.kill());
+    runners = [];
+    pulses.replaceChildren();
+    $$(".sketch .pop, .sketch .next, .sketch .lead").forEach(el => el.classList.remove("pop", "next", "lead"));
+    if (!box) return;
+    box.classList.add("pop");
+    box.dataset.to.split(" ").forEach(route => {
+      const [arrow, next] = route.split(":"), back = arrow[0] === "-", id = "#" + arrow.replace("-", "");
+      $("#" + next).classList.add("next");
+      $(id).classList.add("lead");
+      if (!back) $(id + "-head")?.classList.add("lead");
+      if (!hasGsap || calm.matches) return;
+      [0, .5].forEach(delay => {
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("class", "pulse");
+        dot.setAttribute("r", 6);
+        pulses.append(dot);
+        runners.push(gsap.fromTo(dot, { opacity: 0 }, { opacity: 1, duration: .01, delay }), gsap.to(dot, {
+          duration: 1, delay, repeat: -1, ease: "none",
+          motionPath: { path: id, align: id, alignOrigin: [.5, .5], start: back ? 1 : 0, end: back ? 0 : 1 }
+        }));
+      });
+    });
+  }
+  boxes.forEach(b => {
+    b.addEventListener("pointerenter", () => pointFrom(b));
+    b.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") pointFrom(null); });
+  });
+  addEventListener("pointerdown", e => { if (!e.target.closest(".box")) pointFrom(null); });
 
   /* ---------- Menu links glide to their section ---------- */
   $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
