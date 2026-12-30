@@ -22,7 +22,8 @@
   --shadow:5px 5px 0 var(--ink); --shadow-sm:3px 3px 0 var(--ink);
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:10px}
+html{scroll-padding-top:10px}
+[tabindex="-1"]:focus{outline:0}
 body{
   color:var(--ink);font:400 1.0625rem/1.6 var(--body);-webkit-font-smoothing:antialiased;
   background:var(--paper) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/28px 28px;
@@ -144,6 +145,10 @@ h1 .last{color:var(--green)}
 .slab.on .front{background:var(--green);color:#fff}
 .slab.on .side{background:#075C3A}
 
+/* wide screens: the browser holds the section while 1300px of scrolling opens the layers */
+#stack.hold .wrap{position:sticky;top:84px}
+#stack.hold::after{content:"";display:block;height:1300px}
+
 /* ===== Education ===== */
 .edu{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:64px;margin-top:40px}
 .edu li+li{margin-top:28px}
@@ -185,7 +190,7 @@ footer{margin-top:80px;padding-top:22px;border-top:1.5px solid #466154;color:#BF
   .stack-grid .layer ul{padding:14px 20px 18px}
   .parts li{grid-template-columns:1fr;gap:0}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -401,6 +406,18 @@ footer{margin-top:80px;padding-top:22px;border-top:1.5px solid #466154;color:#BF
   }
   buttons.forEach(b => b.addEventListener("click", () => send(b.dataset.r)));
 
+  /* ---------- Menu links glide to their section ---------- */
+  $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
+    const id = a.getAttribute("href").slice(1), target = document.getElementById(id), behavior = calm.matches ? "auto" : "smooth";
+    if (!target && id !== "top") return;
+    e.preventDefault();
+    history.pushState(null, "", "#" + id);
+    if (!target) return scrollTo({ top: 0, behavior });
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ behavior });
+  }));
+
   /* ---------- 3D stack: one layer is open at a time ---------- */
   const slabs = $$(".slab"), rows = $$(".layer");
   let open = -1;
@@ -447,16 +464,19 @@ footer{margin-top:80px;padding-top:22px;border-top:1.5px solid #466154;color:#BF
       gsap.from($$(".doodle > *", card), { drawSVG: 0, duration: .9, stagger: .15, ease: "power2.inOut", scrollTrigger: st });
     });
     ScrollTrigger.create({ trigger: ".scene", start: "top 75%", once: true, onEnter: () => { if (open < 0) openLayer(0); } });
-    document.fonts.ready.then(() => ScrollTrigger.refresh());
+    document.fonts.ready.then(() => ScrollTrigger.refresh(true));  /* waits for scrolling to stop */
     return () => split.revert();
   });
 
   /* wide screens: hold the stack in place while scrolling opens each layer */
   mm.add("(prefers-reduced-motion: no-preference) and (min-width: 921px) and (min-height: 740px)", () => {
+    const section = $("#stack");
+    section.classList.add("hold");
     ScrollTrigger.create({
-      trigger: "#stack .wrap", start: "top 84px", end: "+=1300", pin: true,
+      trigger: section, start: "top -20px", end: "+=1300",
       onUpdate: t => openLayer(Math.min(5, Math.floor(t.progress * 6)))
     });
+    return () => section.classList.remove("hold");
   });
 
   /* mouse: cards and the 3D stack lean towards the cursor */
